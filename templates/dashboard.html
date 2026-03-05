@@ -1,0 +1,379 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+<!-- HEADER -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+<!-- LOGIN / LOGOUT -->
+
+<div>
+
+{% if session.get("user") %}
+
+<button class="btn btn-danger shadow"
+data-bs-toggle="modal"
+data-bs-target="#logoutModal">
+
+<i class="bi bi-box-arrow-right"></i> Logout
+
+</button>
+
+{% else %}
+
+<button class="btn btn-primary shadow"
+data-bs-toggle="modal"
+data-bs-target="#loginModal">
+
+<i class="bi bi-person-circle"></i> Login
+
+</button>
+
+{% endif %}
+
+</div>
+
+
+<!-- TITLE -->
+
+<h2 class="text-white text-center">
+<i class="bi bi-speedometer2"></i> Dashboard
+</h2>
+
+
+<!-- ADMIN BUTTON -->
+
+<div>
+
+{% if session.get("role") == "admin" %}
+
+<button class="btn btn-success shadow"
+data-bs-toggle="modal"
+data-bs-target="#addUserModal">
+
+<i class="bi bi-person-plus-fill"></i> Add User
+
+</button>
+
+{% endif %}
+
+</div>
+
+</div>
+
+
+
+<!-- DASHBOARD STATS -->
+
+<div class="row g-4">
+
+<div class="col-md-4">
+
+<div class="card text-center shadow-lg p-4 bg-primary text-white">
+
+<h4>
+<i class="bi bi-tools"></i>
+</h4>
+
+<h5>Total Tools</h5>
+
+<h3>{{ total_tools }}</h3>
+
+</div>
+
+</div>
+
+
+<div class="col-md-4">
+
+<div class="card text-center shadow-lg p-4 bg-success text-white">
+
+<h4>
+<i class="bi bi-cpu-fill"></i>
+</h4>
+
+<h5>Total Machines</h5>
+
+<h3>{{ total_machines }}</h3>
+
+</div>
+
+</div>
+
+
+<div class="col-md-4">
+
+<div class="card text-center shadow-lg p-4 bg-warning text-dark">
+
+<h4>
+<i class="bi bi-calendar-check"></i>
+</h4>
+
+<h5>Total Bookings</h5>
+
+<h3>{{ total_bookings }}</h3>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- LOGIN MODAL -->
+
+<div class="modal fade" id="loginModal">
+
+<div class="modal-dialog">
+
+<div class="modal-content rounded-4 shadow-lg">
+
+
+<div class="modal-header bg-primary text-white">
+
+<h5 class="modal-title">
+<i class="bi bi-person-lock"></i> User Login
+</h5>
+
+<button class="btn-close btn-close-white"
+data-bs-dismiss="modal"></button>
+
+</div>
+
+
+<form method="POST" action="/login">
+
+<div class="modal-body">
+
+<div class="mb-3">
+
+<label class="fw-bold">
+<i class="bi bi-person-badge"></i> User ID
+</label>
+
+<input type="text"
+name="user_id"
+class="form-control"
+required>
+
+</div>
+
+
+<div class="mb-3">
+
+<label class="fw-bold">
+<i class="bi bi-key-fill"></i> Password
+</label>
+
+<input type="password"
+name="password"
+class="form-control"
+required>
+
+</div>
+
+</div>
+
+
+<div class="modal-footer">
+
+<button type="submit"
+class="btn btn-primary">
+
+<i class="bi bi-box-arrow-in-right"></i> Login
+
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- LOGOUT CONFIRMATION -->
+
+<div class="modal fade" id="logoutModal">
+
+<div class="modal-dialog">
+
+<div class="modal-content rounded-4 shadow-lg">
+
+
+<div class="modal-header bg-danger text-white">
+
+<h5 class="modal-title">
+<i class="bi bi-exclamation-triangle"></i> Confirm Logout
+</h5>
+
+<button class="btn-close btn-close-white"
+data-bs-dismiss="modal"></button>
+
+</div>
+
+
+<div class="modal-body text-center">
+
+<h5>Are you sure you want to logout?</h5>
+
+</div>
+
+
+<div class="modal-footer">
+
+<a href="/logout"
+class="btn btn-danger">
+
+<i class="bi bi-box-arrow-right"></i> Logout
+
+</a>
+
+<button class="btn btn-secondary"
+data-bs-dismiss="modal">
+
+Cancel
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- ADD USER MODAL -->
+
+<div class="modal fade" id="addUserModal">
+
+<div class="modal-dialog modal-lg">
+
+<div class="modal-content rounded-4 shadow-lg">
+
+<div class="modal-header bg-success text-white">
+
+<h5 class="modal-title">
+<i class="bi bi-person-plus-fill"></i> Add New User
+</h5>
+
+<button class="btn-close"
+data-bs-dismiss="modal"></button>
+
+</div>
+
+
+<form method="POST" action="/add_user">
+
+<div class="modal-body">
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+
+<label class="fw-bold">
+User ID
+</label>
+
+<input type="text"
+name="user_id"
+class="form-control"
+required>
+
+</div>
+
+
+<div class="col-md-6 mb-3">
+
+<label class="fw-bold">
+Password
+</label>
+
+<input type="password"
+name="password"
+class="form-control"
+required>
+
+</div>
+
+
+<div class="col-md-6 mb-3">
+
+<label class="fw-bold">
+Name
+</label>
+
+<input type="text"
+name="name"
+class="form-control"
+required>
+
+</div>
+
+
+<div class="col-md-6 mb-3">
+
+<label class="fw-bold">
+Department
+</label>
+
+<input type="text"
+name="department"
+class="form-control"
+required>
+
+</div>
+
+
+<div class="col-md-6 mb-3">
+
+<label class="fw-bold">
+Priority Level
+</label>
+
+<select name="priority"
+class="form-control">
+
+<option value="3">Instructor</option>
+<option value="2">Technician</option>
+<option value="1">Student</option>
+
+</select>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="modal-footer">
+
+<button class="btn btn-success">
+
+<i class="bi bi-person-plus"></i> Save User
+
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

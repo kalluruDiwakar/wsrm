@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+<!-- HEADER -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+<h2 class="text-white">
+<i class="bi bi-clock-history"></i> Usage Logs
+</h2>
+
+<div>
+
+<button class="btn btn-dark me-2"
+onclick="window.print()">
+
+<i class="bi bi-printer-fill"></i> Print
+
+</button>
+
+</div>
+
+</div>
+
+
+<div class="card shadow-lg rounded-4 border-0">
+<div class="card-body">
+
+<!-- SEARCH BAR -->
+
+<input type="text"
+id="searchLogs"
+class="form-control mb-3"
+placeholder="🔍 Search Logs..."
+onkeyup="searchLogs()">
+
+
+<div class="table-responsive">
+
+<table class="table table-hover align-middle text-center"
+id="logsTable">
+
+<thead class="table-dark">
+
+<tr>
+
+<th>Log ID</th>
+<th>User ID</th>
+<th>Tool ID</th>
+<th>Action</th>
+<th>Quantity</th>
+<th>Date</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for log in logs %}
+
+<tr>
+
+<td>{{ log['log_id'] }}</td>
+
+<td>
+<span class="badge bg-primary">
+{{ log['user_id'] }}
+</span>
+</td>
+
+<td>
+<span class="badge bg-secondary">
+{{ log['tool_id'] }}
+</span>
+</td>
+
+<td>
+
+{% if log['action'] == "ADD" %}
+
+<span class="badge bg-success">
+{{ log['action'] }}
+</span>
+
+{% else %}
+
+<span class="badge bg-danger">
+{{ log['action'] }}
+</span>
+
+{% endif %}
+
+</td>
+
+<td>{{ log['quantity'] }}</td>
+
+<td>{{ log['timestamp'] }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+</div>
+
+</div>
+
+
+<script>
+
+function searchLogs(){
+
+let input = document.getElementById("searchLogs").value.toLowerCase()
+
+let rows = document.querySelectorAll("#logsTable tbody tr")
+
+rows.forEach(row => {
+
+row.style.display =
+row.innerText.toLowerCase().includes(input) ? "" : "none"
+
+})
+
+}
+
+</script>
+
+{% endblock %}

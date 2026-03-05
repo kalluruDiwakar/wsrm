@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+<!-- HEADER -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+<h2 class="text-white">
+<i class="bi bi-wrench-adjustable"></i> Tool Inventory
+</h2>
+
+<button class="btn btn-dark"
+onclick="window.print()">
+
+<i class="bi bi-printer-fill"></i> Print
+
+</button>
+
+<button class="btn btn-success shadow-lg"
+data-bs-toggle="modal"
+data-bs-target="#addToolModal">
+<i class="bi bi-plus-circle-fill"></i> Add Tool
+</button>
+
+</div>
+
+
+<!-- NOTES / STATUS GUIDE -->
+<div class="card shadow-sm mb-3">
+<div class="card-body">
+
+<h6 class="fw-bold text-primary">
+<i class="bi bi-info-circle-fill"></i> Tool Status Guide
+</h6>
+
+<ul class="mb-0">
+
+<li class="mb-2">
+<span class="badge bg-danger">Red Row</span>
+Tool stock is **below minimum quantity (Low Stock)**.
+</li>
+
+<li class="mb-2">
+<span class="badge bg-warning text-dark">Yellow Row</span>
+Tool **has been ordered and is waiting for arrival**.
+</li>
+
+<li>
+<span class="badge bg-success">Green Row</span>
+Tool **quantity is sufficient and available**.
+</li>
+
+</ul>
+
+</div>
+</div>
+
+
+<!-- TOOL TABLE -->
+<div class="card shadow-lg rounded-4 border-0">
+<div class="card-body">
+
+<input type="text"
+id="searchTool"
+class="form-control mb-3"
+placeholder="🔍 Search Tool..."
+onkeyup="searchTool()">
+
+<div class="table-responsive">
+
+<table class="table table-hover align-middle text-center"
+id="toolTable">
+
+<thead class="table-dark">
+<tr>
+<th>ID</th>
+<th>Tool</th>
+<th>Category</th>
+<th>Location</th>
+<th>Qty</th>
+<th>Min Qty</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for tool in tools %}
+
+{% if tool['maintenance_status'] == 'Under Maintenance' %}
+<tr class="table-warning">
+{% elif tool['quantity'] <= tool['min_quantity'] %}
+<tr class="table-danger">
+{% else %}
+<tr class="table-success">
+{% endif %}
+
+<td class="fw-bold text-primary">
+{{ tool['tool_id'] }}
+</td>
+
+<td>
+<i class="bi bi-tools text-info"></i>
+{{ tool['tool_name'] }}
+</td>
+
+<td>{{ tool['category'] }}</td>
+
+<td>
+<span class="badge bg-secondary">
+{{ tool['location'] }}
+</span>
+</td>
+
+<td>
+<span class="badge bg-warning text-dark">
+{{ tool['quantity'] }}
+</span>
+</td>
+
+<td>
+<span class="badge bg-danger">
+{{ tool['min_quantity'] }}
+</span>
+</td>
+
+<td>
+<span class="badge bg-dark">
+{{ tool['maintenance_status'] }}
+</span>
+</td>
+
+<td>
+
+<!-- ADD -->
+<button class="btn btn-sm btn-success"
+onclick="openUpdateModal('{{ tool['tool_id'] }}','add')">
+<i class="bi bi-plus-circle"></i>
+</button>
+
+<!-- SUB -->
+<button class="btn btn-sm btn-danger"
+onclick="openUpdateModal('{{ tool['tool_id'] }}','sub')">
+<i class="bi bi-dash-circle"></i>
+</button>
+
+<!-- BOOK -->
+<button class="btn btn-sm btn-warning"
+onclick="openBookingModal('{{ tool['tool_id'] }}')">
+<i class="bi bi-cart-fill"></i>
+</button>
+
+<!-- DELETE (ADMIN ONLY) -->
+{% if session.get("role") == "admin" %}
+<a href="/delete_tool/{{ tool['tool_id'] }}"
+class="btn btn-danger btn-sm"
+onclick="return confirmDeleteTool('{{ tool['tool_id'] }}')">
+<i class="bi bi-trash"></i>
+</a>
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- ADD TOOL MODAL -->
+<div class="modal fade" id="addToolModal">
+<div class="modal-dialog modal-lg">
+<div class="modal-content rounded-4 shadow-lg">
+
+<div class="modal-header bg-success text-white">
+<h5 class="modal-title">Add New Tool</h5>
+<button class="btn-close btn-close-white"
+data-bs-dismiss="modal"></button>
+</div>
+
+<form method="POST" action="/add_tool">
+
+<div class="modal-body">
+<div class="row">
+
+<div class="col-md-6 mb-3">
+<label>Tool ID</label>
+<input type="text" name="tool_id" class="form-control" required>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Tool Name</label>
+<input type="text" name="tool_name" class="form-control" required>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Category</label>
+<input type="text" name="category" class="form-control" required>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Location</label>
+<input type="text" name="location" class="form-control" required>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Quantity</label>
+<input type="number" name="quantity" class="form-control" required>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Minimum Quantity</label>
+<input type="number" name="min_quantity" class="form-control" required>
+</div>
+
+</div>
+</div>
+
+<div class="modal-footer">
+<button type="submit" class="btn btn-success">Save Tool</button>
+</div>
+
+</form>
+
+</div>
+</div>
+</div>
+
+
+<!-- UPDATE TOOL MODAL -->
+<div class="modal fade" id="updateToolModal">
+<div class="modal-dialog">
+<div class="modal-content rounded-4 shadow-lg">
+
+<div class="modal-header bg-primary text-white">
+<h5 class="modal-title">Update Tool Quantity</h5>
+<button class="btn-close btn-close-white"
+data-bs-dismiss="modal"></button>
+</div>
+
+<form method="POST" action="/update_tool">
+
+<div class="modal-body">
+
+<input type="hidden" name="tool_id" id="modalToolId">
+<input type="hidden" name="action" id="modalAction">
+
+<div class="mb-3">
+<label>User ID</label>
+<input type="text" name="user_id" class="form-control" required>
+</div>
+
+<div class="mb-3">
+<label>Quantity</label>
+<input type="number" name="quantity" class="form-control" min="1" required>
+</div>
+
+</div>
+
+<div class="modal-footer">
+<button type="submit" class="btn btn-primary">Update</button>
+</div>
+
+</form>
+
+</div>
+</div>
+</div>
+
+
+<!-- BOOK TOOL MODAL -->
+<div class="modal fade" id="bookingModal">
+<div class="modal-dialog">
+<div class="modal-content rounded-4 shadow-lg">
+
+<div class="modal-header bg-warning">
+<h5 class="modal-title">
+<i class="bi bi-cart-check"></i> Book Tool
+</h5>
+<button class="btn-close"
+data-bs-dismiss="modal"></button>
+</div>
+
+<form method="POST" action="/book_tool">
+
+<div class="modal-body">
+
+<input type="hidden" name="tool_id" id="bookingToolId">
+
+<div class="mb-3">
+<label>User ID</label>
+<input type="text" name="user_id" class="form-control" required>
+</div>
+
+<div class="mb-3">
+<label>Booking Type</label>
+<select name="booking_type" class="form-select" required>
+<option value="amazon">Amazon</option>
+<option value="flipkart">Flipkart</option>
+<option value="manual">Manual</option>
+</select>
+</div>
+
+</div>
+
+<div class="modal-footer">
+<button type="submit" class="btn btn-warning">
+Confirm Booking
+</button>
+</div>
+
+</form>
+
+</div>
+</div>
+</div>
+
+
+<script>
+
+function searchTool(){
+let input = document.getElementById("searchTool").value.toLowerCase()
+let rows = document.querySelectorAll("#toolTable tbody tr")
+
+rows.forEach(row=>{
+row.style.display =
+row.innerText.toLowerCase().includes(input) ? "" : "none"
+})
+}
+
+function openUpdateModal(toolId, action){
+document.getElementById("modalToolId").value = toolId
+document.getElementById("modalAction").value = action
+new bootstrap.Modal(
+document.getElementById("updateToolModal")
+).show()
+}
+
+function openBookingModal(toolId){
+document.getElementById("bookingToolId").value = toolId
+new bootstrap.Modal(
+document.getElementById("bookingModal")
+).show()
+}
+
+function confirmDeleteTool(toolId){
+return confirm(
+"⚠️ Are you sure you want to delete Tool: " + toolId + " ?"
+)
+}
+
+</script>
+
+{% endblock %}

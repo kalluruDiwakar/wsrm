@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="text-white mb-4">
+Machine Maintenance History
+</h2>
+
+<button class="btn btn-dark"
+onclick="window.print()">
+
+<i class="bi bi-printer-fill"></i> Print
+
+</button>
+
+<div class="card p-4">
+
+<h4>
+Machine: {{ machine.machine_name }}
+</h4>
+ 
+<div class="container mt-4">
+
+<!-- MACHINE INFORMATION CARD -->
+
+<div class="card shadow-lg border-0 mb-4">
+
+<div class="card-body">
+
+<div class="row text-center">
+
+<div class="col-md-4">
+<h6 class="text-muted">Machine ID</h6>
+<h4 class="text-primary">
+<i class="bi bi-upc-scan"></i>
+{{ machine['machine_id'] }}
+</h4>
+</div>
+
+<div class="col-md-4">
+<h6 class="text-muted">Machine Name</h6>
+<h4 class="text-success">
+<i class="bi bi-cpu-fill"></i>
+{{ machine['machine_name'] }}
+</h4>
+</div>
+
+<div class="col-md-4">
+<h6 class="text-muted">Location</h6>
+<h4 class="text-danger">
+<i class="bi bi-geo-alt-fill"></i>
+{{ machine['location'] }}
+</h4>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<table class="table table-hover text-center">
+
+<thead class="table-dark">
+
+<tr>
+<th>Issue</th>
+<th>Description</th>
+<th>Solution</th>
+<th>Date</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for log in logs %}
+
+<tr>
+
+<td>{{ log.issue_type }}</td>
+
+<td>{{ log.description }}</td>
+
+<td>{{ log.solution }}</td>
+
+<td>{{ log.log_time }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% endblock %}

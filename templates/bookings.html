@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="text-white mb-4">
+    <i class="bi bi-journal-text"></i> Booking History
+</h2>
+
+<div class="card card-custom p-3">
+
+<table class="table table-striped text-center">
+    <thead class="table-dark">
+        <tr>
+            <th>User</th>
+            <th>Tool</th>
+            <th>Date</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for b in bookings %}
+        <tr>
+            <td>{{ b['user_id'] }}</td>
+            <td>{{ b['tool_id'] }}</td>
+            <td>{{ b['date'] }}</td>
+            <td>{{ b['start_time'] }}</td>
+            <td>{{ b['end_time'] }}</td>
+            <td>
+                <span class="badge bg-success">
+                    {{ b['status'] }}
+                </span>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+</div>
+
+{% endblock %}

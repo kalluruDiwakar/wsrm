@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="text-white mb-4">
+    <i class="bi bi-calendar-check"></i> Book Tool
+</h2>
+
+<div class="card card-custom p-4">
+
+<form method="POST">
+
+    <div class="mb-3">
+        <label>User ID</label>
+        <input type="text" name="user_id" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Tool ID</label>
+        <input type="text" name="tool_id" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Start Time</label>
+        <input type="time" name="start" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label>End Time</label>
+        <input type="time" name="end" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Booking Method</label>
+        <select name="booking_type" class="form-control">
+            <option value="manual">Manual</option>
+            <option value="amazon">Amazon</option>
+            <option value="flipkart">Flipkart</option>
+        </select>
+    </div>
+
+    <button class="btn btn-success">
+        <i class="bi bi-check-circle"></i> Confirm Booking
+    </button>
+
+</form>
+
+</div>
+
+{% endblock %}
